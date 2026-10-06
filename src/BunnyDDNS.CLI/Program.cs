@@ -40,8 +40,10 @@ public static class Program
         _logger.Information("Current IP: {Ip}", currentIp);
 
         // Find record in Bunny DNS
-        var dnsClient = new BunnyClient();
-        dnsClient.SetApiKey(config.Bunny.AccessToken);
+        var dnsClient = new BunnyClient()
+            .SetApiKey(config.Bunny.AccessToken)
+            .CreateClient();
+
         var zone = dnsClient.GetZoneByName(config.ZoneName).Result;
 
         // Update record in Bunny DNS
