@@ -49,10 +49,6 @@ jobs:
           linux-x64, linux-arm64,
           win-x64, osx-x64,
         ]
-    permissions:
-      contents: write
-      packages: read
-      checks: write
     runs-on: ubuntu-latest
     name: publish-${{matrix.rid}}
     if: github.event_name == 'release'
@@ -94,9 +90,6 @@ jobs:
     runs-on: ubuntu-latest
     name: Test Release (${{matrix.rid}})
     needs: publish
-    permissions:
-      contents: write
-      packages: read
     steps:
       - name: Download release
         uses: https://github.com/robinraju/release-downloader@v1
