@@ -13,10 +13,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  checks: write
-  packages: read
-
 jobs:
   run-tests:
     runs-on: ubuntu-latest
@@ -34,19 +30,17 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
-          source-url: https://nuget.pkg.github.com/prplecake/index.json
+          source-url: https://git.fminus.co/api/packages/prplecake/nuget/index.json
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Test
         run: dotnet test --verbosity normal --logger "trx" --results-directory "./TestResults" /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:Exclude="[BunnyDDNS.*.Tests?]*"
-      - uses: dorny/test-reporter@v3
+      - uses: https://github.com/dorny/test-reporter@v3
         if: always()
         with:
           name: .NET Test Results
           path: TestResults/*.trx
           reporter: dotnet-trx
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v6
 
   publish:
     strategy:
@@ -55,10 +49,6 @@ jobs:
           linux-x64, linux-arm64,
           win-x64, osx-x64,
         ]
-    permissions:
-      contents: write
-      packages: read
-      checks: write
     runs-on: ubuntu-latest
     name: publish-${{matrix.rid}}
     if: github.event_name == 'release'
@@ -77,7 +67,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
-          source-url: https://nuget.pkg.github.com/prplecake/index.json
+          source-url: https://git.fminus.co/api/packages/prplecake/nuget/index.json
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish CLI (${{matrix.rid}})
@@ -100,12 +90,9 @@ jobs:
     runs-on: ubuntu-latest
     name: Test Release (${{matrix.rid}})
     needs: publish
-    permissions:
-      contents: write
-      packages: read
     steps:
       - name: Download release
-        uses: robinraju/release-downloader@v1
+        uses: https://github.com/robinraju/release-downloader@v1
         with:
           latest: true
           fileName: ddns-bunny.net-${{ github.ref_name }}-${{ matrix.rid }}.zip
