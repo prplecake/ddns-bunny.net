@@ -11,7 +11,7 @@ public static class Program
 {
     private static bool _debug;
     private static ILogger? _logger;
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         _debug = args.Contains("--debug");
         // Setup logging
@@ -40,11 +40,15 @@ public static class Program
         _logger.Information("Current IP: {Ip}", currentIp);
 
         // Find record in Bunny DNS
-        var dnsClient = new BunnyClient()
-            .SetApiKey(config.Bunny.AccessToken)
-            .CreateClient();
+        var dnsClient = new BunnyClient(
+            new BunnyClientOptions
+            {
+                ApiKey = config.Bunny.AccessToken ?? throw new ArgumentNullException(nameof(config.Bunny.AccessToken),
+                    "A Bunny.net API key is required.")
+            }
+        );
 
-        var zone = dnsClient.GetZoneByName(config.ZoneName).Result;
+        var zone = await dnsClient.GetZoneByNameAsync(config.ZoneName);
 
         // Update record in Bunny DNS
         var record = zone.Records.First(r => r.Name.ToLower() == config.RecordName);
@@ -55,7 +59,7 @@ public static class Program
         }
         _logger.Information("Updating record: {Record}", $"{record}.{zone}");
         record.Value = currentIp;
-        dnsClient.UpdateRecord(zone.Id, record);
+        _ = await dnsClient.UpdateRecordAsync(zone.Id, record);
         return 0;
     }
     private static Config SetupConfiguration()
