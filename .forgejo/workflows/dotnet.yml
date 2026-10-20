@@ -70,9 +70,6 @@ jobs:
           source-url: https://git.fminus.co/api/packages/prplecake/nuget/index.json
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Install dependencies
-        run: |
-          apt update && apt install zip
       - name: Publish CLI (${{matrix.rid}})
         run: |
           dotnet publish src/BunnyDDNS.CLI/BunnyDDNS.CLI.csproj -c Release -r ${{matrix.rid}} --self-contained -p:PublishSingleFile=true -p:PublishReadyToRun=true
