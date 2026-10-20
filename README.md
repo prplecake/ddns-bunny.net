@@ -1,6 +1,4 @@
-[![.NET](https://github.com/prplecake/ddns-bunny.net/actions/workflows/dotnet.yml/badge.svg)](https://github.com/prplecake/ddns-bunny.net/actions/workflows/dotnet.yml)
-[![codecov](https://codecov.io/gh/prplecake/ddns-bunny.net/graph/badge.svg?token=YGCvx1G8e9)](https://codecov.io/gh/prplecake/ddns-bunny.net)
-[![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/prplecake/ddns-bunny.net?include_prereleases)](https://github.com/prplecake/ddns-bunny.net/releases/latest)
+[![build status](https://git.fminus.co/prplecake/ddns-bunny.net/badges/workflows/dotnet.yml/badge.svg?branch=master)](https://git.fminus.co/prplecake/ddns-bunny.net/actions?workflow=dotnet.yml)
 
 # ddns-bunny.net
 
@@ -13,6 +11,7 @@ This project is not affiliated with Bunny.net in any way.
 Grab an executable from the [Releases][releases] page, copy and complete the
 example configuration.
 
-[releases]:https://github.com/prplecake/ddns-bunny.net/releases
+[releases]:https://git.fminus.co/prplecake/ddns-bunny.net/releases
 
 Then, run it on a schedule using whichever task scheduler you prefer.
+
