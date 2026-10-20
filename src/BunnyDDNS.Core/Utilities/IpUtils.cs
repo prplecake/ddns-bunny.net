@@ -1,10 +1,12 @@
 ﻿using System.Net.Http.Headers;
 using System.Net.Mime;
+using Serilog;
 
 namespace BunnyDDNS.Core.Utilities;
 
 public class IpUtils
 {
+    private static readonly ILogger _logger = Log.ForContext<IpUtils>();
     private static HttpClient Client;
     public IpUtils(HttpClient client)
     {
@@ -18,6 +20,8 @@ public class IpUtils
         var url = "https://text.myip.wtf";
         var response = Client.GetAsync(url).Result;
         response.EnsureSuccessStatusCode();
-        return response.Content.ReadAsStringAsync().Result.Trim(Environment.NewLine.ToCharArray());
+        var ip = response.Content.ReadAsStringAsync().Result.Trim(Environment.NewLine.ToCharArray());
+        _logger.Information("Current IP: {Ip}", ip);
+        return ip;
     }
 }

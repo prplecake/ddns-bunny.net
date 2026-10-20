@@ -1,7 +1,10 @@
 ﻿using Bunny.API.NET.Client;
 using BunnyDDNS.Core.Configuration;
 using BunnyDDNS.Core.Utilities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Serilog;
+using Serilog.Events;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -15,38 +18,40 @@ public static class Program
     {
         _debug = args.Contains("--debug");
         // Setup logging
-        var logOutputTemplate =
+        string logOutputTemplate =
             "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level}] [{SourceContext}] {Message}{NewLine}{Exception}";
         var logConfig = new LoggerConfiguration()
             .MinimumLevel.Information()
+            .MinimumLevel.Override("System.Net.Http.HttpClient", _debug ? LogEventLevel.Debug : LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.Console(
                 outputTemplate: logOutputTemplate
             );
         if (_debug) logConfig.MinimumLevel.Debug();
         Log.Logger = logConfig.CreateLogger();
+
         _logger = Log.ForContext(typeof(Program));
 
         // Read config
         _logger.Debug("Getting configuration");
         var config = SetupConfiguration();
 
-        // Create HttpClient
-        var httpClient = new HttpClient();
+        using var host = Host.CreateDefaultBuilder()
+            .UseSerilog()
+            .ConfigureServices(services =>
+            {
+                services.AddBunnyClient(options => { options.ApiKey = config.Bunny.AccessToken!; });
+                services.AddHttpClient<IpUtils>();
+            })
+            .Build();
 
         // Get current IP address
-        var _ipUtils = new IpUtils(httpClient);
+        var _ipUtils = host.Services.GetRequiredService<IpUtils>();
         string currentIp = _ipUtils.GetCurrentIp();
         _logger.Information("Current IP: {Ip}", currentIp);
 
         // Find record in Bunny DNS
-        var dnsClient = new BunnyClient(
-            new BunnyClientOptions
-            {
-                ApiKey = config.Bunny.AccessToken ?? throw new ArgumentNullException(nameof(config.Bunny.AccessToken),
-                    "A Bunny.net API key is required.")
-            }
-        );
+        var dnsClient = host.Services.GetRequiredService<BunnyClient>();
 
         var zone = await dnsClient.GetZoneByNameAsync(config.ZoneName);
 
